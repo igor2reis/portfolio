@@ -1070,9 +1070,9 @@ body.grabbing,body.grabbing *{cursor:grabbing!important}
 .contato.on .ct-tg .tg-t{transition:opacity .6s ease calc(2.75s + var(--i)*.18s),transform .8s cubic-bezier(.16,1,.3,1) calc(2.75s + var(--i)*.18s)!important}
 /* v219: home em dois momentos */
 .ui .info>:not(.ifr){opacity:0;transform:translateY(10px);transition:opacity .35s ease,transform .5s ease}
-.ui.m2 .info>:not(.ifr){opacity:1;transform:none;transition:opacity .8s ease,transform 1s cubic-bezier(.16,1,.3,1)}
-.ui.m2 .info>:nth-child(4),.ui.m2 .info>:nth-child(5){transition-delay:.16s}
-.ui.m2 .info>:nth-child(6),.ui.m2 .info>:nth-child(7){transition-delay:.32s}
+.ui.m2:not(.travel) .info>:not(.ifr){opacity:1;transform:none;transition:opacity .8s ease,transform 1s cubic-bezier(.16,1,.3,1)}
+.ui.m2:not(.travel) .info>:nth-child(4),.ui.m2:not(.travel) .info>:nth-child(5){transition-delay:.16s}
+.ui.m2:not(.travel) .info>:nth-child(6),.ui.m2:not(.travel) .info>:nth-child(7){transition-delay:.32s}
 
 /* v220: publicidade e shoppable no case globo.com */
 .gc-ads{grid-template-columns:repeat(2,1fr);margin-top:16px}
@@ -1403,7 +1403,7 @@ const $=id=>document.getElementById(id),cv=$('c');
 // abertura: a frase fica no mínimo 8 s (ou até o portfólio carregar) e vira poeira; a poeira forma o texto da página inicial
 (()=>{let a=0x2f6b1d3;Math.random=function(){a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();   // semente fixa: o céu nasce sempre igual (a imagem da abertura bate com o primeiro quadro animado)
 // sem abertura: assim que o fundo fica pronto, a home aparece (ou a página do link)
-const INTRO={ready(){const R0=window.__ROUTE0;$('ui').classList.add('on');setTimeout(()=>$('ui').classList.add('m2'),2200);window.__prefetch&&setTimeout(window.__prefetch,1500);if(R0)setTimeout(()=>window.__routeGo&&window.__routeGo(R0,true),60)}};
+const INTRO={ready(){const R0=window.__ROUTE0;$('ui').classList.add('on');setTimeout(()=>{const u=$('ui');if(!u.classList.contains('travel'))u.classList.add('m2')},2200);window.__prefetch&&setTimeout(window.__prefetch,1500);if(R0)setTimeout(()=>window.__routeGo&&window.__routeGo(R0,true),60)}};
 
 const GYf=(W,H)=>W/H<.8?.17:.12;   // quanto a galáxia e o retrato sobem (fração da altura)
 
