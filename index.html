@@ -1141,6 +1141,26 @@ body.grabbing,body.grabbing *{cursor:grabbing!important}
 .casepage .cs-cta .cs-ctl .cs-c.pri{font-size:24px;padding:22px 24px}
 .casepage .cs-c:hover small,.casepage .cs-c:focus-visible small{color:inherit;opacity:.7}
 @media (max-width:820px){.casepage .cs-ctl{max-width:none}.casepage .cs-ctl .cs-c{font-size:17px;padding:16px 20px}.casepage .cs-cta .cs-ctl .cs-c.pri{font-size:21px;padding:18px 20px}}
+
+/* v231 (teste): navegação por scroll — marcador de seções e dica */
+.snav{position:fixed;z-index:900;right:calc(30px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:2px;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.snav.on{opacity:1;pointer-events:auto}
+.snav button{display:flex;align-items:center;justify-content:flex-end;gap:12px;height:30px;padding:0 0 0 12px;background:none;border:0;color:#f5efe2;cursor:pointer;font:500 12px/1 Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:.01em}
+.snav span{opacity:0;transform:translateX(6px);transition:opacity .35s ease,transform .5s cubic-bezier(.16,1,.3,1);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.snav i{display:block;width:12px;height:1.5px;border-radius:1px;background:rgba(245,239,226,.4);transition:width .7s cubic-bezier(.16,1,.3,1),background .4s ease}
+.snav button.cur i{width:30px;background:#ff7a3d}
+.snav button.cur span{opacity:1;transform:none}
+.snav:hover span{opacity:.75;transform:none}.snav:hover button.cur span{opacity:1}
+.snav button:hover i{background:#f5efe2}.snav button.cur:hover i{background:#ff7a3d}
+.snav button:focus-visible{outline:none}.snav button:focus-visible i{outline:2px solid #ff7a3d;outline-offset:4px}
+.craft .snav button{color:#2b2b2c}
+.shint{position:fixed;z-index:5;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:rgba(245,239,226,.7);font:500 11px/1 Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.shint.on{opacity:1;transition-delay:1.2s}
+.shint i{position:relative;display:block;width:1px;height:40px;background:rgba(245,239,226,.18);overflow:hidden}
+.shint i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:#f5efe2;animation:shd 2.2s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes shd{0%{top:-40%}70%,100%{top:100%}}
+@media (max-width:820px){.snav{display:none}.shint{bottom:calc(36px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.shint i::after{animation:none;top:30%}}
 </style>
 </head>
 <body>
@@ -1373,8 +1393,8 @@ body.grabbing,body.grabbing *{cursor:grabbing!important}
   <div class="orbit"></div>
   <div id="menu" role="menu" aria-label="Menu">
     <button class="item cur" role="menuitem" tabindex="-1" data-label="início" id="homeb" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"/></svg><span>início</span></button>
-    <button class="item" role="menuitem" tabindex="-1" data-label="sobre" id="aboutb"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg><span>sobre</span></button>
     <button class="item" role="menuitem" tabindex="-1" data-label="projetos" id="warp"><svg viewBox="0 0 24 24"><path d="M9 4.5 14.5 10 9 15.5 3.5 10Z"/><path d="M18 2.5 21 5.5 18 8.5 15 5.5Z"/><path d="M17 14.5 20.5 18 17 21.5 13.5 18Z"/></svg><span>projetos</span></button>
+    <button class="item" role="menuitem" tabindex="-1" data-label="sobre" id="aboutb"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg><span>sobre</span></button>
     <button class="item" role="menuitem" tabindex="-1" data-label="contato" id="contb"><svg viewBox="0 0 24 24"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-8.2L6.5 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2Z"/><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.6"/></svg><span>contato</span></button>
   </div>
   <button class="trigger" id="trigger" aria-label="Abrir menu" aria-haspopup="menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1899,23 +1919,24 @@ function frame(now){
  // curvas das viagens: velocidade sobe e desce sem quinas (derivada zero no pico e no fim), recuo curto e suave
  const sst=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},gau=(x,k)=>Math.exp(-Math.pow(Math.max(0,x)*k,2));
  FL*=Math.exp(-dt*5);
- if(mode===1){const x=Math.min(mt/.8,1);
+ const SF=window.__SOFT?1:0;
+ if(mode===1){const T1=SF?.55:.8,x=Math.min(mt/T1,1);
   if(x<.2){const c=Math.pow(Math.sin(Math.PI*x/.2),2);boost=-3.5*c;WP=0;FV=-.05*c}   // recuo: a câmera prende o fôlego, sem tranco
-  else{const y=sst((x-.2)/.8);boost=1.5+168.5*Math.pow(y,1.5);WP=Math.pow(y,1.35);FV=WP*.9}
-  if(mt>=.8){mode=2;mt=0;FL=.45;D=140;PREp=0;tone()}}
+  else{const y=sst((x-.2)/.8);boost=1.5+(SF?22:168.5)*Math.pow(y,1.5);WP=Math.pow(y,1.35)*(SF?.28:1);FV=WP*.9}
+  if(mt>=T1){mode=2;mt=0;FL=SF?.1:.45;D=140;PREp=0;tone()}}
  else if(mode===4){                     // volta: sai do planeta, a poeira vira luz e acelera
-  const x=Math.min(mt,1.4),ex=Math.pow(Math.min(x,1),1.6);
+  const mk=mt*(SF?1.75:1),x=Math.min(mk,1.4),ex=Math.pow(Math.min(x,1),1.6);
   D=D0-70*ex-Math.max(0,x-1)*80;
   PF=x<.85?1:Math.max(0,1-(x-.85)/.35);
   AMB=Math.min(1,AMB+dt*1.2);
-  const y=sst((x-.35)/1.05),rc=x<.35?Math.pow(Math.sin(Math.PI*x/.35),2):0;boost=x<.35?-3*rc:1.5+168.5*Math.pow(y,1.5);
-  WP=Math.pow(y,1.35);FV=x<.35?-.05*rc:WP*.9;
-  if(mt>=1.4){if(NEXT){PAGE=NEXT;NEXT=null;mode=2;mt=0;FL=.45;PF=0;D=140;tone()}   // indo direto de uma página para a outra, sem passar pela home
-   else{mode=5;mt=0;FL=.45;PF=0;D=140;ui.classList.remove('travel');tone()}}}
- else if(mode===2||mode===5){const e=Math.min(mt/(mode===2?2.3:2.5),1),drop=Math.pow(2,-10*e);if(mode===2&&e>.62&&!PREp){PREp=1;$(PAGE==='sobre'?'about':'proj').classList.add('on');}
-  boost=170*gau(e,3.1);WP=gau(e,4.2);
+  const y=sst((x-.35)/1.05),rc=x<.35?Math.pow(Math.sin(Math.PI*x/.35),2):0;boost=x<.35?-3*rc:1.5+(SF?22:168.5)*Math.pow(y,1.5);
+  WP=Math.pow(y,1.35)*(SF?.28:1);FV=x<.35?-.05*rc:WP*.9;
+  if(mk>=1.4){if(NEXT){PAGE=NEXT;NEXT=null;mode=2;mt=0;FL=SF?.1:.45;PF=0;D=140;tone()}   // indo direto de uma página para a outra, sem passar pela home
+   else{mode=5;mt=0;FL=SF?.1:.45;PF=0;D=140;ui.classList.remove('travel');tone()}}}
+ else if(mode===2||mode===5){const e=Math.min(mt/((mode===2?2.3:2.5)*(SF?.5:1)),1),drop=Math.pow(2,-10*e);if(mode===2&&e>.62&&!PREp){PREp=1;$(PAGE==='sobre'?'about':'proj').classList.add('on');}
+  boost=(SF?24:170)*gau(e,3.1);WP=gau(e,4.2)*(SF?.28:1);
   FV=WP-.055*Math.pow(Math.sin(Math.PI*Math.min(e/.45,1)),2)*(1-WP);             // respiro de zoom ao sair do salto, suave
-  if(mode===2){D=140*Math.pow(1-e,3);PF=Math.min(1,mt/.3)}if(e>=1){mode=mode===2?3:0;mt=0;FV=0;boost=0;WP=0;setBtn();if(mode===3&&PAGE==='trab'&&NEXTP!==null){const nx=NEXTP;NEXTP=null;setTimeout(()=>enter(nx),450)}}}
+  if(mode===2){D=140*Math.pow(1-e,3);PF=Math.min(1,mt/.3)}if(e>=1){window.__SOFT=0;mode=mode===2?3:0;mt=0;FV=0;boost=0;WP=0;setBtn();if(mode===3&&PAGE==='trab'&&NEXTP!==null){const nx=NEXTP;NEXTP=null;setTimeout(()=>enter(nx),450)}}}
  else if(mode===3){D=Math.max(-4,D-dt*.12);PF=1}
  else if(mode===6||mode===7){
   const dur=mode===6?3.4:2.8,e=Math.min(mt/dur,1),io3=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,io5=x=>x<.5?16*x**5:1-Math.pow(-2*x+2,5)/2,cl=x=>Math.max(0,Math.min(1,x));
@@ -1940,9 +1961,9 @@ function frame(now){
   if(e>=1){mode=mode===6?8:3;mt=0;FV=0;boost=0;if(mode===3)CO=[0,0,0];CASEpre=false;setBtn();if(mode===3&&NEXTP!==null){const nx=NEXTP;NEXTP=null;setTimeout(()=>enter(nx),350)}if(mode===3&&PEND){const pd=PEND;PEND=null;setTimeout(()=>pd==='home'?$('back').onclick():$('aboutb')._act(),300)}}}
  else if(mode===8){PF=1}
  if(CTW&&(mode===0||mode===3||mode===8)){const tw=(now-CTW.t0)/1000;
-  if(CTW.k==='in'){if(tw<.8){const x=tw/.8;if(x<.2){const c=Math.pow(Math.sin(Math.PI*x/.2),2);boost=-3.5*c;WP=0;FV=-.05*c}else{const y=sst((x-.2)/.8);boost=1.5+168.5*Math.pow(y,1.5);WP=Math.pow(y,1.35);FV=WP*.9}}
-   else{if(!CTW.fl){CTW.fl=1;FL=.45;tone()}const e=Math.min((tw-.8)/2.3,1);boost=170*gau(e,3.1);WP=gau(e,4.2);FV=WP-.055*Math.pow(Math.sin(Math.PI*Math.min(e/.45,1)),2)*(1-WP);if(e>=1){boost=0;WP=0;FV=0;CTW=null}}}
-  else{if(!CTW.fl){CTW.fl=1;FL=.35;tone()}const e=Math.min(tw/1.9,1),ri=sst(e/.18);boost=130*ri*gau(e-.18,3.4);WP=.75*ri*gau(e-.18,4.4);FV=WP*.85;if(e>=1){boost=0;WP=0;FV=0;CTW=null}}}
+  if(CTW.k==='in'){if(tw<.8){const x=tw/.8;if(x<.2){const c=Math.pow(Math.sin(Math.PI*x/.2),2);boost=-3.5*c;WP=0;FV=-.05*c}else{const y=sst((x-.2)/.8);boost=1.5+(CTW.sf?22:168.5)*Math.pow(y,1.5);WP=Math.pow(y,1.35)*(CTW.sf?.28:1);FV=WP*.9}}
+   else{if(!CTW.fl){CTW.fl=1;FL=CTW.sf?.1:.45;tone()}const e=Math.min((tw-.8)/2.3,1);boost=(CTW.sf?24:170)*gau(e,3.1);WP=gau(e,4.2)*(CTW.sf?.28:1);FV=WP-.055*Math.pow(Math.sin(Math.PI*Math.min(e/.45,1)),2)*(1-WP);if(e>=1){boost=0;WP=0;FV=0;CTW=null}}}
+  else{if(!CTW.fl){CTW.fl=1;FL=.35;tone()}const e=Math.min(tw/1.9,1),ri=sst(e/.18);boost=(CTW.sf?20:130)*ri*gau(e-.18,3.4);WP=(CTW.sf?.2:.75)*ri*gau(e-.18,4.4);FV=WP*.85;if(e>=1){boost=0;WP=0;FV=0;CTW=null}}}
  else if(CTW){CTW=null}
  ROT+=dt*.03;
  if(mode!==4)AMB=(mode===6||mode===8)?Math.max(.1,AMB-dt*.6):(mode===2||mode===3||mode===7)?Math.max(.28,AMB-dt*.5):Math.min(1,AMB+dt*1.5);
@@ -2392,9 +2413,9 @@ let ctFullT=null,ctOutT=null,ctStopT=null;
 // fechar: a câmera mergulha na sombra, tudo escurece e a tela some revelando o destino
 const ctOpen=v=>{const on=CT.classList.contains('on');if(on===v)return;clearTimeout(ctFullT);clearTimeout(ctOutT);clearTimeout(ctStopT);
  if(v){CT.classList.remove('out');CT.classList.add('on');document.body.classList.add('ct-open');CT.setAttribute('aria-hidden','false');BH.start();
-  if(PAGE==='sobre'&&(mode===2||mode===3)){$('sobrepage').classList.remove('tx','on');GX.exit()}CTW={k:'in',t0:performance.now()};window.__CTG=false;clearTimeout(window.__CTGt);window.__CTGt=setTimeout(()=>{if(CT.classList.contains('on')){window.__CTG=true;updGrid()}},2100);ctFullT=setTimeout(()=>{CTN=true;updGrid()},280);setTimeout(()=>{if(CT.classList.contains('on'))CTP=true},3100);setTimeout(()=>$('back4').focus({preventScroll:true}),300)}
- else{CTP=false;window.__CTG=false;clearTimeout(window.__CTGt);CT.classList.remove('on');CT.classList.add('out');CT.setAttribute('aria-hidden','true');BH.exit();
-  ctOutT=setTimeout(()=>{CTN=false;CTW={k:'out',t0:performance.now()};CT.classList.remove('out');document.body.classList.remove('ct-open');updGrid()},900);ctStopT=setTimeout(()=>BH.stop(),1600)}
+  if(PAGE==='sobre'&&(mode===2||mode===3)){$('sobrepage').classList.remove('tx','on');GX.exit()}CTW={k:'in',t0:performance.now(),sf:window.__SOFT};window.__CTG=false;clearTimeout(window.__CTGt);window.__CTGt=setTimeout(()=>{if(CT.classList.contains('on')){window.__CTG=true;updGrid()}},2100);ctFullT=setTimeout(()=>{CTN=true;updGrid()},280);setTimeout(()=>{if(CT.classList.contains('on'))CTP=true},3100);setTimeout(()=>$('back4').focus({preventScroll:true}),300)}
+ else{const sf0=window.__SOFT;CTP=false;window.__CTG=false;clearTimeout(window.__CTGt);CT.classList.remove('on');CT.classList.add('out');CT.setAttribute('aria-hidden','true');BH.exit();
+  ctOutT=setTimeout(()=>{CTN=false;CTW={k:'out',t0:performance.now(),sf:sf0};CT.classList.remove('out');document.body.classList.remove('ct-open');updGrid()},900);ctStopT=setTimeout(()=>BH.stop(),1600)}
  updGrid();setBtn()};
 $('contb')._act=()=>{if(!CT.classList.contains('on'))ctOpen(true)};
 // com o contato aberto, os outros itens do menu fecham o contato e seguem para o destino
@@ -2416,6 +2437,44 @@ function routeGo(r,first){const ci=SLUG.indexOf(r);if(first)ROUTEpop=true;
  if(mode===3){if(ci>=0&&PAGE==='trab'){VV=0;CUR=CURv=CURn=CURf=CURg=POS[ci];pnavUpd();drawPGrid();enter(ci)}else if(r==='')(PAGE==='sobre'?$('back3'):$('back')).onclick();else if(r==='sobre'&&PAGE==='trab')$('aboutb')._act();else if(r==='projetos'&&PAGE==='sobre')wb._act();return}
  if(mode===0){if(ci>=0){VV=0;CUR=CURv=CURn=CURf=CURg=POS[ci];pnavUpd();NEXTP=ci;wb._act()}else if(r==='projetos')wb._act();else if(r==='sobre')$('aboutb')._act()}}
 addEventListener('popstate',()=>{ROUTEpop=true;routeGo(location.hash.replace('#',''))});
+
+// navegação por scroll: início → projetos → sobre → contato. Rolar (ou deslizar, ou setas do teclado) leva à próxima seção,
+// com uma viagem mais curta e suave (window.__SOFT). Em projetos o scroll passa pelos três projetos antes de seguir; no sobre, só segue
+// quando o texto já está no fim (ou no topo, para voltar)
+{const SN=['homeb','warp','aboutb','contb'],LBL=['início','projetos','sobre','contato'],sp=$('sobrepage');
+ const sec=()=>{if(CT.classList.contains('out'))return -1;if(CT.classList.contains('on'))return 3;if(mode===3)return PAGE==='sobre'?2:1;if(mode===0&&!ui.classList.contains('travel'))return 0;return -1};
+ const lbOn=()=>{const l=document.getElementById('evlb');return !!(l&&l.classList.contains('on'))};
+ const st=()=>({s:sec(),cur:CUR,top:sp.scrollTop<=2,bot:sp.scrollTop+sp.clientHeight>=sp.scrollHeight-2});
+ const ok=(d,o)=>o.s===0?d>0:o.s===2?(d>0?o.bot:o.top):o.s===1?(d>0?o.cur>=2:o.cur<=0):o.s===3?d<0:false;
+ let lastNav=0,secT=0,secL=-2;
+ function snGo(i){if(i<0||i>3||lbOn())return;const s=sec();if(s===i)return;lastNav=performance.now();window.__SOFT=1;document.documentElement.dataset.sdir=i>s?'dn':'up';
+  try{window.__hint&&window.__hint(0)}catch(e){}if(s===3&&i===2)sp.scrollTop=0;$(SN[i])._act();setTimeout(()=>{if(!(mode===1||mode===4||GXleaving))window.__SOFT=0},80)}
+ window.__snGo=snGo;
+ const step=(d,o)=>{const n=performance.now();if(o.s<0||!ok(d,o)||n-lastNav<1400||n-secT<800)return false;snGo(o.s+d);return true};
+ // roda do mouse / trackpad: um gesto (eventos com menos de 220 ms entre si) dispara no máximo uma vez; a inércia do trackpad não conta
+ let gL=0,gA=0,gF=false,gS=null;
+ addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.ctrlKey||lbOn())return;const now=performance.now();
+  if(now-gL>220){gA=0;gF=false;gS=st()}gL=now;if(gF)return;gA+=e.deltaY;if(Math.abs(gA)>40){gF=true;step(Math.sign(gA),gS)}},{passive:true});
+ // toque: deslizar para cima leva à próxima seção
+ let t0=null;
+ addEventListener('touchstart',e=>{if(e.touches.length!==1||lbOn()){t0=null;return}const p=e.touches[0];t0={x:p.clientX,y:p.clientY,t:performance.now(),o:st()}},{passive:true});
+ addEventListener('touchend',e=>{if(!t0)return;const p=e.changedTouches[0],dx=p.clientX-t0.x,dy=t0.y-p.clientY,o=t0.o,dt=performance.now()-t0.t;t0=null;
+  if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3&&dt<900){const d=Math.sign(dy);step(d,o.s===1?Object.assign({},o,{cur:d>0?2:0}):o)}},{passive:true});
+ // teclado
+ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')||e.metaKey||e.ctrlKey||e.altKey||lbOn())return;
+  const d=['ArrowDown','PageDown',' '].includes(e.key)?1:['ArrowUp','PageUp'].includes(e.key)?-1:0;if(!d)return;
+  const o=st();if(o.s<0)return;if(o.s===2&&!(d>0?o.bot:o.top))return;if(o.s===1&&(d>0?o.cur<2:o.cur>0)&&typeof setCur==='function'){setCur(CUR+d);e.preventDefault();return}if(step(d,o)&&e.key===' ')e.preventDefault()});
+ // marcador de seções na lateral direita
+ const nv=document.createElement('nav');nv.className='snav';nv.setAttribute('aria-label','seções');
+ nv.innerHTML=LBL.map((l,i)=>`<button type="button" data-i="${i}" aria-label="${l}"><span>${l}</span><i></i></button>`).join('');document.body.appendChild(nv);
+ const bs=[...nv.children];bs.forEach(b=>b.onclick=()=>snGo(+b.dataset.i));
+ let shown=-1;setInterval(()=>{const s=sec();if(s!==secL){secL=s;secT=performance.now()}const vis=(mode!==8&&mode!==6&&mode!==7)&&!lbOn()&&ui.classList.contains('on');nv.classList.toggle('on',vis);
+  const tgt=s>=0?s:(CT.classList.contains('on')?3:mode===1||mode===2?(PAGE==='sobre'?2:1):mode===4||mode===5?(NEXT==='sobre'?2:NEXT==='trab'?1:0):shown);
+  if(tgt!==shown&&tgt>=0){shown=tgt;bs.forEach((b,i)=>{b.classList.toggle('cur',i===tgt);b.setAttribute('aria-current',i===tgt?'true':'false')})}},120);
+ // dica na home: "role" (ou "deslize") com uma linha que desce; some depois da primeira navegação
+ const hn=document.createElement('div');hn.className='shint';hn.setAttribute('aria-hidden','true');hn.innerHTML='<span>'+(matchMedia('(pointer:coarse)').matches?'deslize':'role')+'</span><i></i>';document.body.appendChild(hn);
+ let hintUsed=false;window.__hint=v=>{if(!v)hintUsed=true};
+ setInterval(()=>hn.classList.toggle('on',!hintUsed&&sec()===0&&ui.classList.contains('m2')),200)}
 window.__routeGo=routeGo;window.__prefetch=prefetchCases;
 // clicar num planeta (ou no seu nome) entra nele; o voltar interno retorna ao sistema
 let CO0=[0,0,0];
