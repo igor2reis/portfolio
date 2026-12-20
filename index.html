@@ -2544,5 +2544,14 @@ document.addEventListener('pointerdown',e=>{if(!radial.contains(e.target))setOpe
   f.querySelector('.car-full').onclick=()=>open(act(),first())});
  document.querySelectorAll('.gc-phones').forEach(g=>{its(g).forEach((b,i)=>b.onclick=()=>open(g,i));const fb=g.querySelector('.gc-full');if(fb)fb.onclick=()=>open(g,0)})})();
 </script>
+<script>
+// celular: quando o navegador descarta o contexto gráfico (aba muito tempo em segundo plano), a cena some e o canvas fica branco.
+// esconde o canvas perdido (fica o fundo escuro) e recarrega a página na mesma rota assim que ela volta a ficar visível
+(()=>{let lost=false,busy=false;const fix=()=>{if(!lost||busy||document.hidden)return;busy=true;location.reload()};
+ ['c','abc','bh'].forEach(id=>{const c=document.getElementById(id);if(!c)return;
+  c.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;c.style.visibility='hidden';setTimeout(fix,300)},false);
+  c.addEventListener('webglcontextrestored',()=>{lost=true;fix()},false)});
+ document.addEventListener('visibilitychange',fix);addEventListener('pageshow',fix);addEventListener('focus',fix)})();
+</script>
 </body>
 </html>
