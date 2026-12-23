@@ -1220,8 +1220,8 @@ body.grabbing,body.grabbing *{cursor:grabbing!important}
  .snav{right:auto!important;left:calc(100vw - var(--m) - (100vw - 2*var(--m) - 11*var(--g))/12 - 24px)!important;min-width:0!important}
  .snav i,.snav button.cur i{width:12px!important}
  /* v250: subitens com bullet (no lugar do traço) e menos recuo: o bullet fica no início do texto dos itens principais */
- .snav .sn-kids{padding-left:24px!important}
- .snav .sn-k{gap:7px!important}
+ .snav .sn-kids{padding-left:0!important}
+ .snav .sn-k{gap:20px!important}/* v251: texto dos subitens alinhado ao dos itens; o bullet fica na coluna dos traços */
  .snav .sn-k i,.snav .sn-k.cur i{width:4px!important;height:4px!important;border-radius:50%!important}
  /* v250: nos thumbs, os números ficam à direita do título e da descrição, separados por uma linha vertical */
  .pl{display:grid!important;grid-template-columns:max-content max-content;column-gap:0;align-items:end}
@@ -1820,7 +1820,7 @@ const POS=[1,0,2];   // ordem dos projetos no carrossel: globo.com, eva, design 
 let CUR=0,CURv=0,CURn=0,CURf=0,CURg=0,VV=0,DRAG=null;   // VV: velocidade do carrossel (projetos/s); DRAG: arraste em andamento   // paralaxe: cada camada chega ao projeto com uma velocidade (satélites grandes = perto, mais rápidos; pequenos e o grid = longe, mais lentos)
 const SATOWN=POST.sat.map(q=>{let bi=0,bd=1e9;POST.main.forEach((m,i)=>{const d=Math.hypot(q[0]-m[0],q[1]-m[1])/m[2];if(d<bd){bd=d;bi=i}});return bi});
 function layP(gv){const W=innerWidth,H=innerHeight,mob=W<=820,u=Math.min(W/1600,H/900),mg=mob?18:44*u;
- const h=mob?Math.min(W*.4,H*.25):Math.min(H*.37,W*.27),cx=W/2,cy=mob?H*.45:H*.53,SP=W/2+h*.56;   // vizinho: a ponta aparece na borda
+ const h=mob?Math.min(W*.4,H*.25):Math.min(H*.37,W*.27),cx=W/2,cy=mob?H*.45:H*.53,SP=W/2+h*(mob?.56:.3);   /* v251: no desktop os vizinhos ficam mais perto, para aparecer que existem outros projetos */   // vizinho: a ponta aparece na borda
  // o losango do centro é o maior; os vizinhos encolhem um pouco, e todos "respiram" (encolhem de leve) quando o carrossel anda rápido
  const sc=d=>(1-.14*Math.min(1,Math.abs(d)))*(1-Math.min(.07,Math.abs(VV)*.035));
  const cm=gv===undefined?CURv:gv,main=POST.main.map((q,i)=>[cx+(POS[i]-cm)*SP,cy,h*sc(POS[i]-cm),q[3]]);
@@ -2530,7 +2530,7 @@ addEventListener('popstate',()=>{ROUTEpop=true;routeGo(location.hash.replace('#'
  function snGo(i){if(i<0||i>3||lbOn())return;const s=sec();if(s===i)return;lastNav=performance.now();window.__SOFT=1;document.documentElement.dataset.sdir=i>s?'dn':'up';
   try{window.__hint&&window.__hint(0)}catch(e){}if(s===3&&i===2)sp.scrollTop=0;$(SN[i])._act();setTimeout(()=>{if(!(mode===1||mode===4||GXleaving))window.__SOFT=0},80)}
  window.__snGo=snGo;
- const step=(d,o)=>{const n=performance.now();if(o.s<0||!ok(d,o)||n-lastNav<1400||n-secT<800)return false;snGo(o.s+d);return true};
+ const step=(d,o)=>{return false;/* v251: sem navegação entre seções por scroll vertical (roda, trackpad, deslizar e teclado); a navegação é só pelo menu */const n=performance.now();if(o.s<0||!ok(d,o)||n-lastNav<1400||n-secT<800)return false;snGo(o.s+d);return true};
  // roda do mouse / trackpad: um gesto (eventos com menos de 220 ms entre si) dispara no máximo uma vez; a inércia do trackpad não conta
  let gL=0,gA=0,gF=false,gS=null;
  // v249: só um gesto claramente vertical troca de seção; um gesto de lado (mesmo um pouco inclinado) nunca conta como scroll para baixo
@@ -2561,7 +2561,7 @@ addEventListener('popstate',()=>{ROUTEpop=true;routeGo(location.hash.replace('#'
   nv.classList.toggle('kids',shown===1)},120);
  // dica na home: "role" (ou "deslize") com uma linha que desce; some depois da primeira navegação
  const hn=document.createElement('div');hn.className='shint';hn.setAttribute('aria-hidden','true');hn.innerHTML='<span>'+(matchMedia('(pointer:coarse)').matches?'deslize':'role')+'</span><i></i>';document.body.appendChild(hn);
- let hintUsed=false;window.__hint=v=>{if(!v)hintUsed=true};
+ let hintUsed=true;/* v251: sem a dica de rolar */window.__hint=v=>{if(!v)hintUsed=true};
  setInterval(()=>hn.classList.toggle('on',!hintUsed&&sec()===0&&ui.classList.contains('m2')),200)}
 window.__routeGo=routeGo;window.__prefetch=prefetchCases;
 // clicar num planeta (ou no seu nome) entra nele; o voltar interno retorna ao sistema
