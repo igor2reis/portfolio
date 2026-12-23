@@ -1217,6 +1217,11 @@ body.grabbing,body.grabbing *{cursor:grabbing!important}
 .craft .pl .pnum em{color:#5c5a55}
 /* v247: no desktop a navegação do carrossel fica à esquerda do eixo vertical, para os números do projeto caberem embaixo do losango */
 @media (min-width:821px){.pnav{left:auto!important;right:calc(50% + 28px)!important;transform:none!important}.pnav .pn-h{left:auto!important;right:calc(100% + 14px)!important}}
+/* v249: menu do desktop alinhado à última coluna do grid: o texto começa na linha esquerda da última coluna; os traços ficam todos do mesmo tamanho */
+@media (min-width:821px){
+ .snav{right:auto!important;left:calc(100vw - var(--m) - (100vw - 2*var(--m) - 11*var(--g))/12 - 24px)!important;min-width:0!important}
+ .snav i,.snav button.cur i,.snav .sn-k i,.snav .sn-k.cur i{width:12px!important}
+}
 </style>
 </head>
 <body>
@@ -1922,7 +1927,11 @@ resize();layoutMask();document.fonts&&document.fonts.ready.then(layoutMask);
 
 let D0=0,D=140,PF=0,AMB=1,ROT=0,pty=0,pcx=0,pcy=0,mode=0,mt=0,boost=0,P=0,WP=0,FV=0,FL=0,T=0,vel=0,disp=0,hover=false,mx=0,my=-3,tx=0,ty=-3,ly=null,last=performance.now(),t=0,frames=0;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-addEventListener('wheel',e=>vel+=e.deltaY*.012,{passive:true});
+// v249: direção do gesto de roda/trackpad, decidida no começo de cada gesto (eventos com menos de 220 ms entre si) e mantida até ele acabar, inércia incluída
+window.__WG={t:0,ax:0,ay:0,dir:null};addEventListener('wheel',e=>{const g=window.__WG,n=performance.now();if(n-g.t>220){g.ax=0;g.ay=0;g.dir=null}g.t=n;
+ let dx=e.deltaX,dy=e.deltaY;if(e.deltaMode===1){dx*=16;dy*=16}if(e.shiftKey&&!dx){dx=dy;dy=0}g.ax+=Math.abs(dx);g.ay+=Math.abs(dy);
+ if(!g.dir&&g.ax+g.ay>14)g.dir=g.ax>g.ay*.6?'h':'v'},{passive:true,capture:true});
+addEventListener('wheel',e=>{const g=window.__WG;if(g&&g.dir==='h')return;vel+=e.deltaY*.012},{passive:true});
 const point=e=>{tx=e.clientX/innerWidth*2-1;ty=1-e.clientY/innerHeight*2};
 addEventListener('pointermove',e=>{point(e);if(ly!==null){vel+=(ly-e.clientY)*.12;ly=e.clientY}});
 addEventListener('pointerdown',e=>{point(e);if(e.pointerType==='touch')ly=e.clientY});
@@ -2514,8 +2523,9 @@ addEventListener('popstate',()=>{ROUTEpop=true;routeGo(location.hash.replace('#'
  const step=(d,o)=>{const n=performance.now();if(o.s<0||!ok(d,o)||n-lastNav<1400||n-secT<800)return false;snGo(o.s+d);return true};
  // roda do mouse / trackpad: um gesto (eventos com menos de 220 ms entre si) dispara no máximo uma vez; a inércia do trackpad não conta
  let gL=0,gA=0,gF=false,gS=null;
- addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.ctrlKey||lbOn())return;const now=performance.now();
-  if(now-gL>220){gA=0;gF=false;gS=st()}gL=now;if(gF)return;gA+=e.deltaY;if(Math.abs(gA)>40){gF=true;step(Math.sign(gA),gS)}},{passive:true});
+ // v249: só um gesto claramente vertical troca de seção; um gesto de lado (mesmo um pouco inclinado) nunca conta como scroll para baixo
+ addEventListener('wheel',e=>{if(e.ctrlKey||lbOn())return;const now=performance.now();
+  if(now-gL>220){gA=0;gF=false;gS=st()}gL=now;if(gF)return;const g=window.__WG;if(!g||g.dir!=='v')return;gA+=e.deltaY;if(Math.abs(gA)>60){gF=true;step(Math.sign(gA),gS)}},{passive:true});
  // toque: deslizar para cima leva à próxima seção
  let t0=null;
  addEventListener('touchstart',e=>{if(e.touches.length!==1||lbOn()){t0=null;return}const p=e.touches[0];t0={x:p.clientX,y:p.clientY,t:performance.now(),o:st()}},{passive:true});
@@ -2566,8 +2576,8 @@ document.querySelectorAll('.pl').forEach(el=>{const b=el.querySelector('b'),p=el
 document.querySelectorAll('.pl').forEach((el,i)=>el.addEventListener('click',()=>{if(swiped){swiped=false;return}pickGo(i)}));
 document.querySelectorAll('.pn-t button').forEach(b=>b.addEventListener('click',()=>setCur(+b.dataset.i)));
 addEventListener('keydown',e=>{if(mode===3&&PAGE==='trab'&&!e.target.closest('input,textarea')){if(e.key==='ArrowRight')setCur(CUR+1);if(e.key==='ArrowLeft')setCur(CUR-1)}});
-{let acc=0,lastW=0,wx=0,wt=null;addEventListener('wheel',e=>{if(!(mode===3&&PAGE==='trab'))return;const now=performance.now();
- if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){if(!DRAG||!DRAG.wheel){dragStart(0);DRAG.wheel=true;wx=0}wx-=e.deltaX;dragMove(wx);clearTimeout(wt);wt=setTimeout(dragEnd,130);return}
+{let acc=0,lastW=0,wx=0,wt=null;addEventListener('wheel',e=>{if(!(mode===3&&PAGE==='trab'))return;const now=performance.now();const g=window.__WG;if(!g||!g.dir)return;
+ if(g.dir==='h'){if(!DRAG||!DRAG.wheel){dragStart(0);DRAG.wheel=true;wx=0}wx-=e.deltaX||(e.shiftKey?e.deltaY:0);dragMove(wx);clearTimeout(wt);wt=setTimeout(dragEnd,130);return}
  if(now-lastW<650){acc=0;return}acc+=e.deltaY;if(Math.abs(acc)>50){setCur(CUR+Math.sign(acc));acc=0;lastW=now}},{passive:true})}
 let swiped=false;const inCar=()=>mode===3&&PAGE==='trab';
 addEventListener('pointerdown',e=>{swiped=false;if(!inCar()||e.button>0||e.target.closest('.pnav,.topr,.radial,.back,button:not(.acc),a'))return;dragStart(e.clientX)});
