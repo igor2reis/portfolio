@@ -1221,7 +1221,8 @@ body.grabbing,body.grabbing *{cursor:grabbing!important}
  .snav i,.snav button.cur i{width:12px!important}
  /* v250: subitens com bullet (no lugar do traço) e menos recuo: o bullet fica no início do texto dos itens principais */
  .snav .sn-kids{padding-left:0!important}
- .snav .sn-k{gap:20px!important}/* v251: texto dos subitens alinhado ao dos itens; o bullet fica na coluna dos traços */
+ .snav .sn-k{gap:12px!important}
+ .snav .sn-k i{margin-left:8px}/* v252: bullet alinhado à direita da coluna dos traços (termina onde terminam os traços) *//* v251: texto dos subitens alinhado ao dos itens; o bullet fica na coluna dos traços */
  .snav .sn-k i,.snav .sn-k.cur i{width:4px!important;height:4px!important;border-radius:50%!important}
  /* v250: nos thumbs, os números ficam à direita do título e da descrição, separados por uma linha vertical */
  .pl{display:grid!important;grid-template-columns:max-content max-content;column-gap:0;align-items:end}
@@ -1229,6 +1230,16 @@ body.grabbing,body.grabbing *{cursor:grabbing!important}
  .pl>p{grid-column:1;grid-row:2}
  .pl .pnum{grid-column:2;grid-row:1/3;align-self:end;margin:0 0 0 max(20px,calc(28*var(--u)))!important;padding:0 0 .15em max(20px,calc(28*var(--u)))!important;border-top:0!important;border-left:1px solid rgba(245,239,226,.22)}
  .pl .acc{grid-column:1/3}
+}
+/* v252: navegação do carrossel no desktop: setas para a esquerda e a direita em volta das bolinhas, sem o texto "arraste para navegar" */
+.pnav .pn-a{display:none}
+@media (min-width:821px){
+ .pnav .pn-h{display:none!important}
+ .pnav .pn-a{display:grid;place-items:center;width:36px;height:36px;margin:0 10px;padding:0;border:1px solid rgba(245,239,226,.35);border-radius:50%;background:rgba(8,11,19,.35);color:#f5efe2;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s}
+ .pnav .pn-a svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .pnav .pn-a:hover:not(:disabled){background:rgba(245,239,226,.12);border-color:#f5efe2}
+ .pnav .pn-a:disabled{opacity:.28;cursor:default}
+ .pnav .pn-a:focus-visible{outline:2px solid #ff7a3d;outline-offset:3px}
 }
 </style>
 </head>
@@ -1252,7 +1263,7 @@ body.grabbing,body.grabbing *{cursor:grabbing!important}
 <div class="proj" id="proj" aria-live="polite">
   <svg class="lead" id="lead" aria-hidden="true"><polyline/><polyline/><polyline/><circle r="2.5"/><circle r="2.5"/><circle r="2.5"/></svg>
   <h2 class="ptitle" id="ptitle">projetos</h2>
-  <nav class="pnav" aria-label="navegar entre projetos"><div class="pn-t"><button type="button" data-i="0" aria-label="globo.com"></button><button type="button" data-i="1" aria-label="eva"></button><button type="button" data-i="2" aria-label="design system"></button><i class="pn-bar" id="pnbar"></i></div><span class="pn-h" id="pnhint">arraste para navegar</span></nav>
+  <nav class="pnav" aria-label="navegar entre projetos"><button type="button" class="pn-a" data-d="-1" aria-label="projeto anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pn-t"><button type="button" data-i="0" aria-label="globo.com"></button><button type="button" data-i="1" aria-label="eva"></button><button type="button" data-i="2" aria-label="design system"></button><i class="pn-bar" id="pnbar"></i></div><span class="pn-h" id="pnhint">arraste para navegar</span><button type="button" class="pn-a" data-d="1" aria-label="próximo projeto"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></nav>
   <button class="back" id="back" aria-label="voltar"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
   <article class="pl"><b>eva</b><p>assistente com&nbsp;IA<br>para&nbsp;atores</p><div class="pnum"><span><i>75%</i><em>menos trabalho<br>burocrático</em></span><span><i>+90%</i><em>da produção<br>usa a eva</em></span></div><button class="acc" type="button">acessar</button></article>
   <article class="pl"><b>globo.com</b><p>o futuro da experiência<br>de&nbsp;notícias</p><div class="pnum"><span><i>16x</i><em>mais formatos<br>publicitários</em></span><span><i>3x</i><em>mais usuários<br>na base</em></span></div><button class="acc" type="button">acessar</button></article>
@@ -2091,7 +2102,7 @@ function frame(now){
      // texto alinhado à esquerda, começando na linha vertical do centro do losango; base do bloco na base do losango
      const mg3=innerWidth<=820?18:44*Math.min(innerWidth/1600,innerHeight/900);// descrição em no máximo 2 linhas: largura mínima = metade da linha única (+ folga)
      el2.style.maxWidth='none';el2.style.width='max-content';const wv=Math.ceil(el2.getBoundingClientRect().width)+1;
-     el2.style.width=el2.style.maxWidth=wv+'px';const bh=el2.offsetHeight;const MOB3=innerWidth<=820,pn3=el2.querySelector('.pnum'),nh3=pn3&&MOB3?pn3.offsetHeight+parseFloat(getComputedStyle(pn3).marginTop):0,sn3=!MOB3&&document.querySelector('.snav.on'),rr3=sn3?sn3.getBoundingClientRect().left-28:innerWidth-mg3;let lx3=Math.max(mg3,Math.min(cx,rr3-wv)),ty3=cy+h-(bh-nh3);/* v247: título e descrição na mesma posição de antes (base na base do losango); os números ficam embaixo, fora do losango, sem sair da tela */if(ty3+bh>innerHeight-24)ty3=innerHeight-24-bh;/* texto colado ao losango (começa no eixo vertical, base na base do losango). Entra quando o projeto para no centro e sai assim que o carrossel começa a andar */{const dd=Math.abs(POS[i]-CURv),isv=el2.classList.contains('vis'),mv=DRAG&&DRAG.moved;if(!isv&&dd<.22&&Math.abs(VV)<.9&&!mv)el2.classList.add('vis');else if(isv&&(dd>.34||mv))el2.classList.remove('vis');el2.style.opacity=1;el2.style.pointerEvents=el2.classList.contains('vis')?'auto':'none'}
+     el2.style.width=el2.style.maxWidth=wv+'px';const bh=el2.offsetHeight;const MOB3=innerWidth<=820,pn3=el2.querySelector('.pnum'),nh3=pn3&&MOB3?pn3.offsetHeight+parseFloat(getComputedStyle(pn3).marginTop):0,sn3=!MOB3&&document.querySelector('.snav.on'),rr3=sn3?sn3.getBoundingClientRect().left-28:innerWidth-mg3;let lx3=Math.max(mg3,Math.min(cx,rr3-wv)),ty3=cy+h-(bh-nh3);/* v247: título e descrição na mesma posição de antes (base na base do losango); os números ficam embaixo, fora do losango, sem sair da tela */if(!MOB3){const pp3=el2.querySelector('p');ty3-=2*(pp3?parseFloat(getComputedStyle(pp3).lineHeight)||22:22)}/* v252: no desktop o texto sobe duas linhas */if(ty3+bh>innerHeight-24)ty3=innerHeight-24-bh;/* texto colado ao losango (começa no eixo vertical, base na base do losango). Entra quando o projeto para no centro e sai assim que o carrossel começa a andar */{const dd=Math.abs(POS[i]-CURv),isv=el2.classList.contains('vis'),mv=DRAG&&DRAG.moved;if(!isv&&dd<.22&&Math.abs(VV)<.9&&!mv)el2.classList.add('vis');else if(isv&&(dd>.34||mv))el2.classList.remove('vis');el2.style.opacity=1;el2.style.pointerEvents=el2.classList.contains('vis')?'auto':'none'}
      el2.style.transform=`translate(${Math.round(lx3)}px,${Math.round(ty3)}px)`;continue}
     const el=pls[i],w2=el.offsetWidth,W=innerWidth;let ax,ay,ex,ey,hx,lx,flip=1,up=false;
     if(i===1){ax=W<=820?colX(2):W*.24;const hy=horizonY(ax,b);ay=hy===null?innerHeight*.7:hy;ex=hx=lx=ax;ey=ay-22;up=true}
@@ -2579,7 +2590,8 @@ const SPpx=()=>layP().SP,clampR=p=>p<0?p*.3:p>2?2+(p-2)*.3:p;   // além do prim
 function dragStart(x){DRAG={x0:x,p0:CURv,x:x,t:performance.now(),v:0,moved:false};VV=0}
 function dragMove(x){if(!DRAG)return;const now=performance.now(),dtm=Math.max(1,now-DRAG.t),dp=-(x-DRAG.x)/SPpx();DRAG.v=DRAG.v*.6+(dp/(dtm/1000))*.4;DRAG.x=x;DRAG.t=now;if(Math.abs(x-DRAG.x0)>6)DRAG.moved=true;CURv=clampR(DRAG.p0-(x-DRAG.x0)/SPpx())}
 function dragEnd(){if(!DRAG)return;const d=DRAG;DRAG=null;if(!d.wheel&&performance.now()-d.t>120)d.v=0;VV=Math.max(-6,Math.min(6,d.v));const proj=CURv+VV*.22;let t=Math.round(proj);const b0=Math.round(d.p0);if(t===b0&&Math.abs(CURv-d.p0)>.16)t=b0+Math.sign(CURv-d.p0);/* arrastou 16% do caminho: já passa para o vizinho */t=Math.max(Math.round(d.p0)-1,Math.min(Math.round(d.p0)+1,t));t=Math.max(0,Math.min(2,t));CUR=t;pnavUpd();return d.moved}
-function pnavUpd(){document.querySelectorAll('.pn-t button').forEach((b,k)=>b.setAttribute('aria-current',k===CUR?'true':'false'))}
+function pnavUpd(){document.querySelectorAll('.pn-t button').forEach((b,k)=>b.setAttribute('aria-current',k===CUR?'true':'false'));document.querySelectorAll('.pnav .pn-a').forEach(b=>b.disabled=+b.dataset.d<0?CUR<=0:CUR>=2)}
+document.querySelectorAll('.pnav .pn-a').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setCur(CUR+(+b.dataset.d))}));setTimeout(pnavUpd,0);
 const pickGo=i=>{if(i<0)return;if(POS[i]===CUR&&Math.abs(CURv-CUR)<.05)enter(i);else setCur(POS[i])};
 document.querySelectorAll('.pl').forEach(el=>{const b=el.querySelector('b'),p=el.querySelector('p');const w=(h,k)=>`<span class="ln" style="--k:${k}"><span>${h}</span></span>`;
  if(b)b.innerHTML=w(b.innerHTML,0);if(p)p.innerHTML=p.innerHTML.split(/<br\s*\/?>/i).map((h,j)=>w(h,j+1)).join('');const a=el.querySelector('.acc');if(a)a.style.setProperty('--k',3)});
